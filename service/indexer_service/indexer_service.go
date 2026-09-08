@@ -625,6 +625,15 @@ func (s *IndexerService) handleTransaction(tx interface{}, metaDataTx *indexer.M
 			existingChunk, err := s.indexerFileChunkDAO.GetByPinID(metaData.PinID)
 			if err == nil && existingChunk != nil {
 				log.Printf("Chunk PIN already indexed: %s", metaData.PinID)
+
+				// Back-fill the confirmed height on a mempool-first (ZMQ) chunk
+				if existingChunk.BlockHeight < height && height > 0 {
+					existingChunk.BlockHeight = height
+					if err := s.indexerFileChunkDAO.Update(existingChunk); err != nil {
+						log.Printf("Failed to update chunk content height: %v", err)
+					}
+				}
+
 				continue
 			}
 
@@ -641,6 +650,15 @@ func (s *IndexerService) handleTransaction(tx interface{}, metaDataTx *indexer.M
 			existingFile, err := s.indexerFileDAO.GetByPinID(metaData.PinID)
 			if err == nil && existingFile != nil {
 				log.Printf("Index PIN already indexed: %s", metaData.PinID)
+
+				// Back-fill the confirmed height on a mempool-first (ZMQ) merge
+				if existingFile.BlockHeight < height && height > 0 {
+					existingFile.BlockHeight = height
+					if err := s.indexerFileDAO.Update(existingFile); err != nil {
+						log.Printf("Failed to update index content height: %v", err)
+					}
+				}
+
 				continue
 			}
 

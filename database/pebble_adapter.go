@@ -2907,9 +2907,12 @@ func (p *PebbleDatabase) CreateOrUpdatePinInfo(pinInfo *model.IndexerPinInfo) er
 			return err
 		}
 
-		// Update if new info has a later timestamp or same timestamp but different operation
+		// Update if new info has a later timestamp or same timestamp but different operation.
+		// Also back-fill a real block height over a mempool-first record: ZMQ ingests
+		// with height 0 and a wall-clock timestamp later than the block scan's.
 		if pinInfo.Timestamp > existingInfo.Timestamp ||
-			(pinInfo.Timestamp == existingInfo.Timestamp && pinInfo.Operation != existingInfo.Operation) {
+			(pinInfo.Timestamp == existingInfo.Timestamp && pinInfo.Operation != existingInfo.Operation) ||
+			(existingInfo.BlockHeight == 0 && pinInfo.BlockHeight > 0) {
 			shouldUpdate = true
 		}
 	}
