@@ -2,6 +2,7 @@ package conf
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/spf13/viper"
 )
@@ -148,13 +149,29 @@ type UploaderChainConfig struct {
 	FeeRate        int64  `mapstructure:"fee_rate"`         // Fee rate: MVC sat/byte, DOGE sat/KB, 0 = use global default
 }
 
+// MVC transaction version guard modes and defaults.
+const (
+	MvcTxVersionGuardModeOff     = "off"
+	MvcTxVersionGuardModeWarn    = "warn"
+	MvcTxVersionGuardModeEnforce = "enforce"
+
+	DefaultMvcTxMinVersion int32 = 10
+)
+
+// MvcTxVersionGuardConfig controls MVC broadcast transaction version validation.
+type MvcTxVersionGuardConfig struct {
+	Mode       string // off | warn | enforce (default: warn)
+	MinVersion int32  // Minimum required MVC transaction version (default: 10)
+}
+
 // UploaderConfig uploader configuration
 type UploaderConfig struct {
-	MaxFileSize    int64                 // Global default (MB), used when chain does not specify
-	FeeRate        int64                 // Global default
-	ChunkSize      int64                 // Global default (MB)
-	SwaggerBaseUrl string                // Swagger API base URL (e.g., "example.com:7282")
-	Chains         []UploaderChainConfig // Per-chain config (RPC + params), RpcConfigMap populated from here
+	MaxFileSize       int64                   // Global default (MB), used when chain does not specify
+	FeeRate           int64                   // Global default
+	ChunkSize         int64                   // Global default (MB)
+	SwaggerBaseUrl    string                  // Swagger API base URL (e.g., "example.com:7282")
+	Chains            []UploaderChainConfig   // Per-chain config (RPC + params), RpcConfigMap populated from here
+	MvcTxVersionGuard MvcTxVersionGuardConfig // MVC broadcast transaction version guard
 }
 
 // RpcConfig RPC configuration
@@ -251,6 +268,10 @@ func InitConfig() error {
 			ChunkSize:      viper.GetInt64("uploader.chunk_size") * 1024 * 1024, // MB to bytes
 			SwaggerBaseUrl: viper.GetString("uploader.swagger_base_url"),
 			Chains:         nil, // populated below from uploader.chains
+			MvcTxVersionGuard: MvcTxVersionGuardConfig{
+				Mode:       viper.GetString("uploader.mvc_tx_version_guard.mode"),
+				MinVersion: viper.GetInt32("uploader.mvc_tx_version_guard.min_version"),
+			},
 		},
 
 		Redis: RedisConfig{
@@ -307,6 +328,13 @@ func InitConfig() error {
 	if Cfg.Uploader.SwaggerBaseUrl == "" {
 		Cfg.Uploader.SwaggerBaseUrl = "localhost:" + Cfg.UploaderPort
 	}
+	rawGuardMode := strings.TrimSpace(Cfg.Uploader.MvcTxVersionGuard.Mode)
+	normalizedGuard, invalidGuardMode := NormalizeMvcTxVersionGuardConfig(Cfg.Uploader.MvcTxVersionGuard)
+	if invalidGuardMode {
+		fmt.Printf("⚠️  Invalid uploader.mvc_tx_version_guard.mode=%q, falling back to %q\n", rawGuardMode, normalizedGuard.Mode)
+	}
+	Cfg.Uploader.MvcTxVersionGuard = normalizedGuard
+	fmt.Printf("  Uploader MVC tx version guard: mode=%s, min_version=%d\n", Cfg.Uploader.MvcTxVersionGuard.Mode, Cfg.Uploader.MvcTxVersionGuard.MinVersion)
 
 	// Load multi-chain configurations if present
 	if viper.IsSet("indexer.chains") {
@@ -537,4 +565,41 @@ func IsChainSupportedForUpload(chain string) bool {
 	}
 	_, ok := RpcConfigMap[chain]
 	return ok && c.RpcUrl != ""
+}
+
+// NormalizeMvcTxVersionGuardConfig normalizes guard mode and minimum version.
+// Empty mode defaults to "warn"; unrecognized values fall back to "warn" with invalidMode=true.
+// MinVersion <= 0 defaults to 10.
+func NormalizeMvcTxVersionGuardConfig(cfg MvcTxVersionGuardConfig) (normalized MvcTxVersionGuardConfig, invalidMode bool) {
+	mode := strings.ToLower(strings.TrimSpace(cfg.Mode))
+	switch mode {
+	case "":
+		mode = MvcTxVersionGuardModeWarn
+	case MvcTxVersionGuardModeOff, MvcTxVersionGuardModeWarn, MvcTxVersionGuardModeEnforce:
+	default:
+		mode = MvcTxVersionGuardModeWarn
+		invalidMode = true
+	}
+
+	minVersion := cfg.MinVersion
+	if minVersion <= 0 {
+		minVersion = DefaultMvcTxMinVersion
+	}
+
+	return MvcTxVersionGuardConfig{
+		Mode:       mode,
+		MinVersion: minVersion,
+	}, invalidMode
+}
+
+// GetMvcTxVersionGuardConfig returns the effective normalized MVC transaction version guard config.
+func GetMvcTxVersionGuardConfig() MvcTxVersionGuardConfig {
+	if Cfg == nil {
+		return MvcTxVersionGuardConfig{
+			Mode:       MvcTxVersionGuardModeWarn,
+			MinVersion: DefaultMvcTxMinVersion,
+		}
+	}
+	normalized, _ := NormalizeMvcTxVersionGuardConfig(Cfg.Uploader.MvcTxVersionGuard)
+	return normalized
 }

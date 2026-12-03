@@ -982,7 +982,7 @@
                 },
                 "chunkPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "content": {
                     "type": "string"
@@ -1001,11 +1001,11 @@
                 },
                 "indexPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "mergeTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "metaId": {
                     "type": "string",
@@ -1041,7 +1041,7 @@
                 },
                 "chunkPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "content": {
                     "type": "string"
@@ -1060,7 +1060,7 @@
                 },
                 "indexPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "isBroadcast": {
                     "type": "boolean",
@@ -1068,7 +1068,7 @@
                 },
                 "mergeTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "metaId": {
                     "type": "string",
@@ -1100,7 +1100,7 @@
                 },
                 "signedRawTx": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 }
             }
         },
@@ -1287,7 +1287,7 @@
                 },
                 "preTxRaw": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "status": {
                     "type": "string",

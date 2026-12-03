@@ -96,6 +96,25 @@ func TestBroadcastError_Timeout(t *testing.T) {
 	}
 }
 
+func TestBroadcastError_UnsupportedTxVersion(t *testing.T) {
+	c, w := newCtx()
+	RequestIDMiddleware()(c)
+	err := &node.UnsupportedMvcTxVersionError{Version: 1, MinVersion: 10}
+
+	BroadcastError(c, err)
+
+	m := decode(t, w)
+	if m.Code != CodeUnsupportedTxVersion {
+		t.Errorf("code = %d, want %d", m.Code, CodeUnsupportedTxVersion)
+	}
+	if m.ErrorCode != ErrorCodeUnsupportedTxVersion {
+		t.Errorf("errorCode = %q, want %q", m.ErrorCode, ErrorCodeUnsupportedTxVersion)
+	}
+	if m.RequestId == "" {
+		t.Error("expected requestId on unsupported tx version error")
+	}
+}
+
 func TestBroadcastError_GenericFallback(t *testing.T) {
 	c, w := newCtx()
 	RequestIDMiddleware()(c)

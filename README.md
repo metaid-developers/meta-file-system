@@ -334,7 +334,7 @@ Response:
     "fileHash": "2c26b46b68ffc68f...",    // File SHA256 hash
     "txId": "abc123...",                   // Transaction ID
     "pinId": "abc123...i0",                // Pin ID
-    "preTxRaw": "0100000...",              // Pre-transaction raw data (hex, to be signed)
+    "preTxRaw": "0a00000...",              // Pre-transaction raw data (hex, to be signed)
     "status": "pending",                   // Status: pending/success/failed
     "message": "success",                  // Message
     "calTxFee": 1000,                      // Calculated transaction fee (satoshi)
@@ -354,7 +354,7 @@ Content-Type: application/json
 Request:
 {
   "fileId": "metaid_abc123...",           // File ID (from pre-upload response)
-  "signedRawTx": "0100000..."             // Signed raw transaction data (hex)
+  "signedRawTx": "0a00000..."             // Signed raw transaction data (hex)
 }
 
 Response:

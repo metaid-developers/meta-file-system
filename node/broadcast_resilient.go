@@ -36,6 +36,11 @@ var (
 //     ErrBroadcastTimeout / raw RPC error) so handlers can map it to a
 //     structured code.
 func BroadcastTxResilient(chain, txHex string) (string, error) {
+	// Guard MVC broadcast transaction version before any RPC attempt, retry, or fallback.
+	if err := ValidateMvcTxVersion(chain, txHex, "broadcast_resilient"); err != nil {
+		return "", err
+	}
+
 	// Primary: retry transient failures only.
 	var lastErr error
 	for attempt := 1; attempt <= broadcastRetryAttempts; attempt++ {
@@ -46,6 +51,9 @@ func BroadcastTxResilient(chain, txHex string) (string, error) {
 		if IsDuplicateBroadcastError(err) {
 			// Duplicate broadcast is effectively success.
 			return "", nil
+		}
+		if errors.Is(err, ErrUnsupportedMvcTxVersion) {
+			return "", err
 		}
 		lastErr = err
 		// Don't retry on RPC server errors (validation rejects). Only retry

@@ -333,7 +333,7 @@ Content-Type: multipart/form-data
     "fileHash": "2c26b46b68ffc68f...",    // 文件SHA256哈希
     "txId": "abc123...",                   // 交易ID
     "pinId": "abc123...i0",                // PinID
-    "preTxRaw": "0100000...",              // 预交易原始数据（十六进制，待签名）
+    "preTxRaw": "0a00000...",              // 预交易原始数据（十六进制，待签名）
     "status": "pending",                   // 状态：pending/success/failed
     "message": "success",                  // 消息提示
     "calTxFee": 1000,                      // 计算的交易费用（聪）
@@ -353,7 +353,7 @@ Content-Type: application/json
 请求：
 {
   "fileId": "metaid_abc123...",           // 文件ID（从预上传接口获取）
-  "signedRawTx": "0100000..."             // 已签名的交易原始数据（十六进制）
+  "signedRawTx": "0a00000..."             // 已签名的交易原始数据（十六进制）
 }
 
 响应：

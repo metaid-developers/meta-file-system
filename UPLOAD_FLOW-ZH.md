@@ -218,7 +218,7 @@ const result = await response.json();
         "fileHash": "2c26b46b68ffc68ff...",           // 文件 SHA256
         "txId": "abc123...",                          // 交易 ID（预生成）
         "pinId": "abc123...i0",                       // Pin ID
-        "preTxRaw": "0100000...",                     // 未签名交易（hex）
+        "preTxRaw": "0a00000...",                     // 未签名交易（hex）
         "status": "pending",                          // 状态
         "calTxFee": 1000,                            // 预计交易费用（satoshis）
         "calTxSize": 500                             // 预计交易大小（bytes）
@@ -435,7 +435,7 @@ Content-Type: multipart/form-data
         "fileHash": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
         "txId": "预生成的交易ID",
         "pinId": "abc123...i0",
-        "preTxRaw": "0100000...",
+        "preTxRaw": "0a00000...",
         "status": "pending",
         "message": "success",
         "calTxFee": 1000,
@@ -460,7 +460,7 @@ Content-Type: application/json
 ```json
 {
     "fileId": "metaid_abc123",
-    "signedRawTx": "0100000..."
+    "signedRawTx": "0a00000..."
 }
 ```
 

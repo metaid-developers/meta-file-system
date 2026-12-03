@@ -28,7 +28,7 @@ definitions:
         example: mvc
         type: string
       chunkPreTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       content:
         type: string
@@ -42,10 +42,10 @@ definitions:
         example: example.jpg
         type: string
       indexPreTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       mergeTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       metaId:
         example: metaid_abc123
@@ -71,7 +71,7 @@ definitions:
         example: 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa
         type: string
       chunkPreTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       content:
         type: string
@@ -85,13 +85,13 @@ definitions:
         example: example.jpg
         type: string
       indexPreTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       isBroadcast:
         example: false
         type: boolean
       mergeTxHex:
-        example: 0100000...
+        example: 0a00000...
         type: string
       metaId:
         example: metaid_abc123
@@ -118,7 +118,7 @@ definitions:
         example: metaid_abc123
         type: string
       signedRawTx:
-        example: 0100000...
+        example: 0a00000...
         type: string
     required:
     - fileId
@@ -252,7 +252,7 @@ definitions:
         example: abc123...i0
         type: string
       preTxRaw:
-        example: 0100000...
+        example: 0a00000...
         type: string
       status:
         example: pending

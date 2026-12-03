@@ -984,7 +984,7 @@ const docTemplateuploader = `{
                 },
                 "chunkPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "content": {
                     "type": "string"
@@ -1003,11 +1003,11 @@ const docTemplateuploader = `{
                 },
                 "indexPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "mergeTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "metaId": {
                     "type": "string",
@@ -1043,7 +1043,7 @@ const docTemplateuploader = `{
                 },
                 "chunkPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "content": {
                     "type": "string"
@@ -1062,7 +1062,7 @@ const docTemplateuploader = `{
                 },
                 "indexPreTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "isBroadcast": {
                     "type": "boolean",
@@ -1070,7 +1070,7 @@ const docTemplateuploader = `{
                 },
                 "mergeTxHex": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "metaId": {
                     "type": "string",
@@ -1102,7 +1102,7 @@ const docTemplateuploader = `{
                 },
                 "signedRawTx": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 }
             }
         },
@@ -1289,7 +1289,7 @@ const docTemplateuploader = `{
                 },
                 "preTxRaw": {
                     "type": "string",
-                    "example": "0100000..."
+                    "example": "0a00000..."
                 },
                 "status": {
                     "type": "string",

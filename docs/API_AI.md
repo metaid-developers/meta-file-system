@@ -35,6 +35,7 @@ Most JSON responses are wrapped in the following envelope:
 
 - `code = 0` success
 - `code = 40000` invalid parameters
+- `code = 40001` unsupported MVC transaction version (`errorCode = "mvc_tx_version_unsupported"`, MVC requires `version >= 10`)
 - `code = 40400` not found
 - `code = 50000` server error
 
@@ -61,6 +62,7 @@ Supported endpoints:
 ### Chain & Storage Notes
 
 - `chain` currently supports `mvc` and `doge` for chunked uploads. Default is `mvc`.
+- **MVC Transaction Version Requirement**: All MVC transactions passed to Uploader (`preTxHex`, `signedRawTx`, `mergeTxHex`, `chunkPreTxHex`, `indexPreTxHex`) must use `version = 10` (little-endian hex prefix `0a000000`). Transactions with `version < 10` are rejected with `code = 40001` (`errorCode = "mvc_tx_version_unsupported"`) when the uploader guard is in `enforce` mode. DOGE/BTC transactions are unaffected.
 - “accelerate” endpoints only work when the file is stored in OSS and an OSS domain is configured.
 - Indexer can use **Pebble** or **MySQL** as its DB. Some features are **not implemented** in MySQL (see “Limitations”).
 - Multipart uploads store file data in the configured storage backend and return a `storageKey` that can be used by chunked upload endpoints.
@@ -99,7 +101,7 @@ Supported endpoints:
   "filehash": "...",
   "txId": "...",
   "pinId": "...",
-  "preTxRaw": "010000...",
+  "preTxRaw": "0a0000...",
   "status": "pending",
   "message": "success",
   "calTxFee": 1000,
@@ -118,7 +120,7 @@ Supported endpoints:
 ```json
 {
   "fileId": "metaid_xxx",
-  "signedRawTx": "010000..."
+  "signedRawTx": "0a0000..."
 }
 ```
 
@@ -146,8 +148,8 @@ Supported endpoints:
 |---|---|---|---|
 | file | file | Yes | File content |
 | path | string | Yes | MetaID path |
-| preTxHex | string | Yes | Pre‑transaction hex (signed) |
-| mergeTxHex | string | No | Merge tx hex (optional) |
+| preTxHex | string | Yes | Pre‑transaction hex (signed, MVC `version = 10` / `0a000000`) |
+| mergeTxHex | string | No | Merge tx hex (optional, MVC `version = 10` / `0a000000`) |
 | operation | string | No | `create` default |
 | contentType | string | No | MIME type |
 | metaId | string | No | MetaID |
@@ -218,9 +220,9 @@ Rules:
   "operation": "create",
   "contentType": "image/jpeg",
   "chain": "mvc",
-  "chunkPreTxHex": "010000...",
-  "indexPreTxHex": "010000...",
-  "mergeTxHex": "010000...",
+  "chunkPreTxHex": "0a0000...",
+  "indexPreTxHex": "0a0000...",
+  "mergeTxHex": "0a0000...",
   "feeRate": 1,
   "isBroadcast": false
 }
@@ -240,10 +242,10 @@ Rules:
   "fileHash": "...",
   "fileMd5": "...",
   "chunkNumber": 10,
-  "chunkFundingTx": "010000...",
-  "chunkTxs": ["010000..."],
+  "chunkFundingTx": "0a0000...",
+  "chunkTxs": ["0a0000..."],
   "chunkTxIds": ["..."] ,
-  "indexTx": "010000...",
+  "indexTx": "0a0000...",
   "indexTxId": "...",
   "status": "pending",
   "message": "success"

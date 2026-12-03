@@ -220,7 +220,7 @@ const result = await response.json();
         "fileHash": "2c26b46b68ffc68ff...",           // File SHA256
         "txId": "abc123...",                          // Transaction ID (pre-generated)
         "pinId": "abc123...i0",                       // Pin ID
-        "preTxRaw": "0100000...",                     // Unsigned transaction (hex)
+        "preTxRaw": "0a00000...",                     // Unsigned transaction (hex)
         "status": "pending",                          // Status
         "calTxFee": 1000,                            // Calculated transaction fee (satoshis)
         "calTxSize": 500                             // Calculated transaction size (bytes)
@@ -437,7 +437,7 @@ Content-Type: multipart/form-data
         "fileHash": "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
         "txId": "pre-generated transaction ID",
         "pinId": "abc123...i0",
-        "preTxRaw": "0100000...",
+        "preTxRaw": "0a00000...",
         "status": "pending",
         "message": "success",
         "calTxFee": 1000,
@@ -462,7 +462,7 @@ Content-Type: application/json
 ```json
 {
     "fileId": "metaid_abc123",
-    "signedRawTx": "0100000..."
+    "signedRawTx": "0a00000..."
 }
 ```
 

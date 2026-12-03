@@ -56,6 +56,9 @@ uploader:
   chunk_size: 2      # MB (global default)
   fee_rate: 1
   swagger_base_url: "localhost:7282"  # Swagger API base URL (shown in Swagger UI)
+  mvc_tx_version_guard:
+    mode: "enforce"     # off | warn | enforce (MVC only; does not affect DOGE/BTC or indexer)
+    min_version: 10     # minimum required MVC transaction version
   # RpcConfigMap and per-chain params are populated from uploader.chains (not indexer.chains)
   chains:
     - name: "mvc"

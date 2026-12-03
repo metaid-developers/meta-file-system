@@ -129,7 +129,7 @@ type PreUploadResponseData struct {
 	Filehash  string `json:"filehash" example:"2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae" description:"File sha256 hash"`
 	TxId      string `json:"txId" example:"abc123..." description:"Transaction ID"`
 	PinId     string `json:"pinId" example:"abc123...i0" description:"Pin ID"`
-	PreTxRaw  string `json:"preTxRaw" example:"0100000..." description:"Pre-transaction raw data (hex)"`
+	PreTxRaw  string `json:"preTxRaw" example:"0a00000..." description:"Pre-transaction raw data (hex, MVC version 10)"`
 	Status    string `json:"status" example:"pending" description:"Status: pending, success, failed"`
 	Message   string `json:"message" example:"success" description:"Message"`
 	CalTxFee  int64  `json:"calTxFee" example:"1000" description:"Calculated transaction fee (satoshis)"`
@@ -385,7 +385,7 @@ func (h *UploadHandler) DirectUpload(c *gin.Context) {
 // CommitUploadRequest commit upload request
 type CommitUploadRequest struct {
 	FileId      string `json:"fileId" binding:"required" example:"metaid_abc123" description:"File ID (from pre-upload response)"`
-	SignedRawTx string `json:"signedRawTx" binding:"required" example:"0100000..." description:"Signed raw transaction data (hex)"`
+	SignedRawTx string `json:"signedRawTx" binding:"required" example:"0a00000..." description:"Signed raw transaction data (hex, MVC version 10)"`
 }
 
 // CommitUploadResponseData commit upload response data
@@ -418,7 +418,7 @@ func (h *UploadHandler) CommitUpload(c *gin.Context) {
 	// Commit upload
 	resp, err := h.uploadService.CommitUpload(req.FileId, req.SignedRawTx)
 	if err != nil {
-		respond.ServerError(c, err.Error())
+		respond.BroadcastError(c, err)
 		return
 	}
 
@@ -551,9 +551,9 @@ type ChunkedUploadRequest struct {
 	Path          string `json:"path" binding:"required" example:"/file" description:"MetaID path (base path, will auto-add /file/_chunk and /file/index)"`
 	Operation     string `json:"operation" example:"create" description:"Operation type (create/update)"`
 	ContentType   string `json:"contentType" example:"image/jpeg" description:"File content type"`
-	ChunkPreTxHex string `json:"chunkPreTxHex" binding:"required" example:"0100000..." description:"Pre-built chunk funding transaction (with inputs, signNull)"`
-	IndexPreTxHex string `json:"indexPreTxHex" binding:"required" example:"0100000..." description:"Pre-built index transaction (with inputs, signNull)"`
-	MergeTxHex    string `json:"mergeTxHex" example:"0100000..." description:"Merge transaction hex (creates two UTXOs, broadcasted first if IsBroadcast is true)"`
+	ChunkPreTxHex string `json:"chunkPreTxHex" binding:"required" example:"0a00000..." description:"Pre-built chunk funding transaction (with inputs, signNull, MVC version 10)"`
+	IndexPreTxHex string `json:"indexPreTxHex" binding:"required" example:"0a00000..." description:"Pre-built index transaction (with inputs, signNull, MVC version 10)"`
+	MergeTxHex    string `json:"mergeTxHex" example:"0a00000..." description:"Merge transaction hex (creates two UTXOs, broadcasted first if IsBroadcast is true, MVC version 10)"`
 	FeeRate       int64  `json:"feeRate" example:"1" description:"Fee rate (optional, defaults to config)"`
 	IsBroadcast   bool   `json:"isBroadcast" example:"false" description:"Whether to broadcast transactions automatically"`
 }
@@ -638,9 +638,9 @@ type ChunkedUploadForTaskRequest struct {
 	Operation     string `json:"operation" example:"create" description:"Operation type (create/update)"`
 	ContentType   string `json:"contentType" example:"image/jpeg" description:"MIME type"`
 	Chain         string `json:"chain" example:"mvc" description:"Blockchain: mvc or doge (default mvc)"`
-	ChunkPreTxHex string `json:"chunkPreTxHex" binding:"required" example:"0100000..." description:"Pre-built chunk transaction (contains inputs, signNull)"`
-	IndexPreTxHex string `json:"indexPreTxHex" example:"0100000..." description:"Pre-built index transaction (required for mvc, optional for doge - index funded by chunk change)"`
-	MergeTxHex    string `json:"mergeTxHex" example:"0100000..." description:"Merge transaction hex (optional, broadcast first)"`
+	ChunkPreTxHex string `json:"chunkPreTxHex" binding:"required" example:"0a00000..." description:"Pre-built chunk transaction (contains inputs, signNull; MVC requires version 10)"`
+	IndexPreTxHex string `json:"indexPreTxHex" example:"0a00000..." description:"Pre-built index transaction (required for mvc with version 10, optional for doge - index funded by chunk change)"`
+	MergeTxHex    string `json:"mergeTxHex" example:"0a00000..." description:"Merge transaction hex (optional, broadcast first; MVC requires version 10)"`
 	FeeRate       int64  `json:"feeRate" example:"1" description:"Fee rate (optional, defaults to config)"`
 }
 
@@ -723,7 +723,7 @@ func (h *UploadHandler) ChunkedUploadForTask(c *gin.Context) {
 	// Create async task
 	resp, err := h.uploadService.ChunkedUploadForTask(serviceReq)
 	if err != nil {
-		respond.ServerError(c, err.Error())
+		respond.BroadcastError(c, err)
 		return
 	}
 

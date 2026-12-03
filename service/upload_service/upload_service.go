@@ -265,6 +265,13 @@ func (s *UploadService) PreUpload(req *UploadRequest) (*PreUploadResponse, error
 // CommitUpload commit upload: broadcast transaction and update file status
 // Use database transaction to ensure data consistency
 func (s *UploadService) CommitUpload(fileId string, signedRawTx string) (*UploadResponse, error) {
+	chain := ""
+	if conf.Cfg != nil {
+		chain = conf.Cfg.Net
+	}
+	if err := node.ValidateMvcTxVersion(chain, signedRawTx, "commit_upload.signed_tx"); err != nil {
+		return nil, err
+	}
 
 	var (
 		txId   string
@@ -378,6 +385,16 @@ func (s *UploadService) DirectUpload(req *DirectUploadRequest) (*UploadResponse,
 	err = tx.Deserialize(bytes.NewReader(preTxBytes))
 	if err != nil {
 		return nil, fmt.Errorf("failed to deserialize transaction: %w", err)
+	}
+
+	chain := conf.Cfg.Net
+	if err := node.ValidateMvcTxVersion(chain, req.PreTxHex, "direct_upload.pre_tx"); err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(req.MergeTxHex) != "" {
+		if err := node.ValidateMvcTxVersion(chain, req.MergeTxHex, "direct_upload.merge_tx"); err != nil {
+			return nil, err
+		}
 	}
 
 	// Calculate existing outputs amount
@@ -981,6 +998,18 @@ func (s *UploadService) ChunkedUpload(req *ChunkedUploadRequest) (*ChunkedUpload
 	indexBaseTx, err := decodeMvcTx(req.IndexPreTxHex)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decode index pre-tx: %w", err)
+	}
+
+	if err := node.ValidateMvcTxVersion(chain, req.ChunkPreTxHex, "chunked_upload.chunk_pre_tx"); err != nil {
+		return nil, err
+	}
+	if err := node.ValidateMvcTxVersion(chain, req.IndexPreTxHex, "chunked_upload.index_pre_tx"); err != nil {
+		return nil, err
+	}
+	if strings.TrimSpace(req.MergeTxHex) != "" {
+		if err := node.ValidateMvcTxVersion(chain, req.MergeTxHex, "chunked_upload.merge_tx"); err != nil {
+			return nil, err
+		}
 	}
 
 	// Obtain or create assistant address
@@ -1781,6 +1810,19 @@ func (s *UploadService) ChunkedUploadForTask(req *ChunkedUploadRequest) (*Chunke
 	}
 	if chain == "mvc" && req.IndexPreTxHex == "" {
 		return nil, fmt.Errorf("index pre-tx hex is required for mvc chain")
+	}
+	if node.IsMvcBroadcastChain(chain) {
+		if err := node.ValidateMvcTxVersion(chain, req.ChunkPreTxHex, "chunked_upload_task.chunk_pre_tx"); err != nil {
+			return nil, err
+		}
+		if err := node.ValidateMvcTxVersion(chain, req.IndexPreTxHex, "chunked_upload_task.index_pre_tx"); err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(req.MergeTxHex) != "" {
+			if err := node.ValidateMvcTxVersion(chain, req.MergeTxHex, "chunked_upload_task.merge_tx"); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	if req.Operation == "" {

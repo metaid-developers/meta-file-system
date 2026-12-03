@@ -20,20 +20,21 @@ type Message struct {
 // Response response structure (for Swagger)
 // @Description Unified API response structure
 type Response struct {
-	Code           int         `json:"code" example:"0" description:"Response code: 0=success, 40000=param error, 40400=not found, 50000=server error, 50301=upstream node unreachable, 50401=broadcast timeout"`
+	Code           int         `json:"code" example:"0" description:"Response code: 0=success, 40000=param error, 40001=unsupported MVC tx version, 40400=not found, 50000=server error, 50301=upstream node unreachable, 50401=broadcast timeout"`
 	Message        string      `json:"message" example:"success" description:"Response message"`
 	ProcessingTime int64       `json:"processingTime" example:"123" description:"Request processing time (milliseconds)"`
 	RequestId      string      `json:"requestId,omitempty" example:"9b1c..." description:"Per-request id echoed for tracing"`
-	ErrorCode      string      `json:"errorCode,omitempty" example:"upstream_node_unreachable" description:"Machine-readable error slug for classified failures (e.g. upstream_node_unreachable, mvc_broadcast_timeout)"`
+	ErrorCode      string      `json:"errorCode,omitempty" example:"upstream_node_unreachable" description:"Machine-readable error slug for classified failures (e.g. mvc_tx_version_unsupported, upstream_node_unreachable, mvc_broadcast_timeout)"`
 	Data           interface{} `json:"data" description:"Response data"`
 }
 
 // HTTP status code constants
 const (
-	CodeSuccess      = 0     // Success
-	CodeInvalidParam = 40000 // Parameter error
-	CodeNotFound     = 40400 // Resource not found
-	CodeServerError  = 50000 // Server error
+	CodeSuccess              = 0     // Success
+	CodeInvalidParam         = 40000 // Parameter error
+	CodeUnsupportedTxVersion = 40001 // errorCode: mvc_tx_version_unsupported
+	CodeNotFound             = 40400 // Resource not found
+	CodeServerError          = 50000 // Server error
 
 	// Classified broadcast failure codes. Carried in the `code` field with a
 	// matching machine-readable slug in `errorCode`, so callers (e.g. OAC)
@@ -45,6 +46,7 @@ const (
 
 // Machine-readable error slugs, paired with the codes above.
 const (
+	ErrorCodeUnsupportedTxVersion    = "mvc_tx_version_unsupported"
 	ErrorCodeUpstreamNodeUnreachable = "upstream_node_unreachable"
 	ErrorCodeBroadcastTimeout        = "mvc_broadcast_timeout"
 )
@@ -127,6 +129,8 @@ func ServerError(c *gin.Context, message string) {
 // for codes with no slug (generic 50000, param, not-found).
 func errorCodeForCode(code int) string {
 	switch code {
+	case CodeUnsupportedTxVersion:
+		return ErrorCodeUnsupportedTxVersion
 	case CodeUpstreamNodeUnreachable:
 		return ErrorCodeUpstreamNodeUnreachable
 	case CodeBroadcastTimeout:
